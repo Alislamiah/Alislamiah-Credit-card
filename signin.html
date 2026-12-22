@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071225">
+<title>Sign In - Alislamiah Credit</title>
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Tahoma,Arial}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 10%,#124c83,#071225 55%);color:white;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:410px;background:#102039;border:1px solid #294665;border-radius:25px;padding:30px;box-shadow:0 20px 60px #0008}
+.logo{width:65px;height:65px;border-radius:20px;background:linear-gradient(135deg,#087bff,#00d5ed);display:grid;place-items:center;font-size:30px;margin:0 auto 20px}
+h1{text-align:center}
+p{text-align:center;color:#9eb8d7;margin:10px 0 25px}
+label{display:block;margin:15px 0 8px;color:#a9c3e2;font-size:14px}
+input{width:100%;padding:14px;border-radius:12px;background:#09172b;border:1px solid #294665;color:white;font-size:16px;outline:none}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(120deg,#087bff,#00c5e9);color:white;font-weight:bold;font-size:16px;margin-top:20px}
+.msg{text-align:center;min-height:25px;margin-top:15px;color:#ff9b9b}
+a{color:#39cfff;text-decoration:none}
+.link{text-align:center;margin-top:20px;color:#9eb8d7}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="logo">💳</div>
+<h1>تسجيل الدخول</h1>
+<p>Alislamiah Credit Card</p>
+<label>رقم الحساب</label>
+<input id="number" inputmode="numeric" placeholder="01">
+<label>كلمة المرور</label>
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="login">دخول</button>
+<div class="msg" id="msg"></div>
+<div class="link">ليس لديك حساب؟ <a href="signup.html">إنشاء حساب</a></div>
+</div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+const app=initializeApp({
+apiKey:"AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+authDomain:"alislamiah-ai-34202.firebaseapp.com",
+projectId:"alislamiah-ai-34202",
+storageBucket:"alislamiah-ai-34202.firebasestorage.app",
+messagingSenderId:"683051452829",
+appId:"1:683051452829:web:e96e40422c7f31e563c774"
+});
+const auth=getAuth(app);
+document.getElementById("login").onclick=async()=>{
+const n=document.getElementById("number").value.trim();
+const p=document.getElementById("password").value;
+const msg=document.getElementById("msg");
+if(!/^\d{2,}$/.test(n)||!p){msg.textContent="أدخل رقم الحساب وكلمة المرور";return}
+try{
+await signInWithEmailAndPassword(auth,`credit${n}@alislamiah-credit.invalid`,p);
+location.href="index.html";
+}catch(e){msg.textContent="رقم الحساب أو كلمة المرور غير صحيحة"}
+};
+</script>
+</body>
+</html>
