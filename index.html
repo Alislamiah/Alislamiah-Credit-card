@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071225">
+<title>Alislamiah Credit</title>
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Tahoma,Arial}
+body{margin:0;background:#071225;color:white;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;margin:10px auto 25px;max-width:650px}
+.brand{font-weight:800;font-size:20px}
+.wrap{max-width:650px;margin:auto}
+.card{background:linear-gradient(135deg,#0865c6,#06366c);border:1px solid #318bdf;border-radius:25px;padding:26px;box-shadow:0 18px 40px #0005}
+.small{color:#c3dfff;font-size:14px}
+.balance{font-size:36px;font-weight:800;margin:15px 0}
+.number{letter-spacing:3px;font-size:19px;margin-top:24px}
+.actions{display:flex;gap:12px;margin:20px 0}
+button{cursor:pointer;border:0;border-radius:13px;padding:14px;font-weight:700}
+.primary{background:#00b9ed;color:#00182b;flex:1}
+.secondary{background:#142b48;color:white}
+.section{background:#102039;border:1px solid #203b59;border-radius:18px;padding:20px;margin-top:17px}
+.section h3{margin:0 0 18px}
+.item{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #29405c;padding:14px 0;font-size:14px}
+.item:last-child{border:0}
+.income{color:#42dc9a}.expense{color:#ff8e9a}
+.notice{color:#a9c5e3;font-size:13px;line-height:1.8}
+a{color:#39cfff}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">💳 Alislamiah Credit</div><button class="secondary" id="logout">خروج</button></header>
+
+<div class="card">
+<div class="small">رصيد المحفظة</div>
+<div class="balance" id="balance">...</div>
+<div class="small" id="name">جاري تحميل الحساب</div>
+<div class="number" id="number">•• ••</div>
+</div>
+
+<div class="actions">
+<button class="primary" id="recharge">＋ تعبئة الرصيد</button>
+</div>
+
+<div class="section">
+<h3>تعبئة المحفظة</h3>
+<div class="notice">يمكنك تعبئة رصيدك من مقر شبكة Alislamiah أو عبر خدمة التعبئة الإلكترونية.</div>
+<p><a href="https://alislamiah.github.io/Alislamiah-_net/comunucation.html" target="_blank">التعبئة الإلكترونية ←</a></p>
+</div>
+
+<div class="section">
+<h3>سجل العمليات</h3>
+<div id="transactions">جارٍ تحميل العمليات...</div>
+</div>
+</div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,query,orderBy,limit,getDocs}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+const app=initializeApp({
+apiKey:"AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+authDomain:"alislamiah-ai-34202.firebaseapp.com",
+projectId:"alislamiah-ai-34202",
+storageBucket:"alislamiah-ai-34202.firebasestorage.app",
+messagingSenderId:"683051452829",
+appId:"1:683051452829:web:e96e40422c7f31e563c774"
+});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+$("logout").onclick=async()=>{await signOut(auth);location.href="signin.html"};
+$("recharge").onclick=()=>location.href="https://alislamiah.github.io/Alislamiah-_net/comunucation.html";
+
+onAuthStateChanged(auth,async user=>{
+if(!user){location.href="signin.html";return}
+try{
+const snap=await getDoc(doc(db,"accounts",user.uid));
+if(!snap.exists())throw Error();
+const a=snap.data();
+$("balance").textContent=Number(a.balance||0).toLocaleString()+" "+(a.currency||"USD");
+$("name").textContent=a.name;
+$("number").textContent="ACCOUNT "+a.accountNumber;
+
+const q=query(collection(db,"accounts",user.uid,"transactions"),orderBy("createdAt","desc"),limit(100));
+const records=await getDocs(q);
+$("transactions").innerHTML="";
+if(records.empty){$("transactions").textContent="لا توجد عمليات حتى الآن";return}
+records.forEach(d=>{
+const t=d.data(),income=t.type==="income";
+const el=document.createElement("div");
+el.className="item";
+const title=document.createElement("span");
+title.textContent=t.title||"عملية مالية";
+const amount=document.createElement("b");
+amount.className=income?"income":"expense";
+amount.textContent=(income?"+":"−")+Number(t.amount||0).toLocaleString()+" "+(t.currency||"");
+el.append(title,amount);
+$("transactions").append(el);
+});
+}catch(e){$("balance").textContent="تعذر تحميل المحفظة"}
+});
+</script>
+</body>
+</html>
