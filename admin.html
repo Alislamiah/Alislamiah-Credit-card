@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071225">
+<title>Credit Admin</title>
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Tahoma,Arial}
+body{background:#071225;color:white;padding:20px;margin:0}
+main{max-width:520px;margin:30px auto;background:#102039;padding:25px;border-radius:22px;border:1px solid #294665}
+h2{margin-top:0}
+input,select{width:100%;padding:14px;margin:8px 0 15px;background:#08172b;color:white;border:1px solid #31516f;border-radius:10px}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:#0787ed;color:white;font-weight:bold;margin:8px 0}
+#msg{color:#5be1a3;text-align:center;min-height:25px}
+small{color:#9eb8d7}
+</style>
+</head>
+<body>
+<main>
+<h2>💳 Credit Administration</h2>
+<div id="status">التحقق من صلاحيات الإدارة...</div>
+<hr>
+<h3>إدارة المحفظة</h3>
+<input id="account" placeholder="رقم الحساب">
+<input id="amount" type="number" min="0" step="0.01" placeholder="المبلغ">
+<select id="currency">
+<option value="USD">USD - Dollar</option>
+<option value="DZD">DZD - Algerian Dinar</option>
+<option value="EUR">EUR - Euro</option>
+<option value="GBP">GBP - Pound</option>
+<option value="SAR">SAR - Riyal</option>
+</select>
+<select id="mode">
+<option value="add">إضافة رصيد</option>
+<option value="set">تعيين الرصيد</option>
+</select>
+<button id="update">تحديث المحفظة</button>
+<hr>
+<h3>أسعار الصرف</h3>
+<small>كل قيمة تعني عدد وحدات العملة مقابل دولار أمريكي واحد. أدخل الأسعار التي تعتمدها أنت، ومنها سعر السوق الموازية الذي تتحقق منه بنفسك.</small>
+<input id="dzd" type="number" step="0.01" placeholder="DZD مقابل 1 USD">
+<input id="eur" type="number" step="0.0001" placeholder="EUR مقابل 1 USD">
+<input id="gbp" type="number" step="0.0001" placeholder="GBP مقابل 1 USD">
+<input id="sar" type="number" step="0.0001" placeholder="SAR مقابل 1 USD">
+<button id="rates">حفظ أسعار الصرف</button>
+<div id="msg"></div>
+</main>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-functions.js";
+
+const app=initializeApp({
+apiKey:"AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+authDomain:"alislamiah-ai-34202.firebaseapp.com",
+projectId:"alislamiah-ai-34202",
+storageBucket:"alislamiah-ai-34202.firebasestorage.app",
+messagingSenderId:"683051452829",
+appId:"1:683051452829:web:e96e40422c7f31e563c774"
+});
+const auth=getAuth(app);
+const fn=getFunctions(app);
+const updateWallet=httpsCallable(fn,"adminUpdateWallet");
+const updateRates=httpsCallable(fn,"adminUpdateRates");
+let allowed=false;
+
+onAuthStateChanged(auth,user=>{
+allowed=!!user;
+document.getElementById("status").textContent=user?
+"تم تسجيل الدخول. سيتم التحقق من صلاحية الإدارة عند تنفيذ العملية.":
+"يرجى تسجيل الدخول بحساب الإدارة.";
+});
+
+document.getElementById("update").onclick=async()=>{
+if(!allowed)return alert("سجّل الدخول أولاً");
+const msg=document.getElementById("msg");
+try{
+await updateWallet({
+accountNumber:document.getElementById("account").value.trim(),
+amount:Number(document.getElementById("amount").value),
+currency:document.getElementById("currency").value,
+mode:document.getElementById("mode").value
+});
+msg.textContent="تم تحديث المحفظة";
+}catch(e){msg.textContent=e.message}
+};
+
+document.getElementById("rates").onclick=async()=>{
+try{
+const rates={};
+for(const c of ["DZD","EUR","GBP","SAR"]){
+const value=Number(document.getElementById(c.toLowerCase()).value);
+if(value>0)rates[c]=value;
+}
+await updateRates({rates});
+document.getElementById("msg").textContent="تم حفظ أسعار الصرف";
+}catch(e){document.getElementById("msg").textContent=e.message}
+};
+</script>
+</body>
+</html>
