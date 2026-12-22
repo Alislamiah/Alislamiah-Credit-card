@@ -71,7 +71,7 @@ small{color:#9eb8d7}
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
 import{getFirestore,doc,getDoc,runTransaction,setDoc,collection,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
-const ADMIN_UID="PUT_ADMIN_UID_HERE";
+const ADMIN_UID="aDGwfOMwEpWwxixCQh9a08QJJGt1";
 const app=initializeApp({apiKey:"AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",authDomain:"alislamiah-ai-34202.firebaseapp.com",projectId:"alislamiah-ai-34202",storageBucket:"alislamiah-ai-34202.firebasestorage.app",messagingSenderId:"683051452829",appId:"1:683051452829:web:e96e40422c7f31e563c774"});
 const auth=getAuth(app);const db=getFirestore(app);let allowed=false;
 onAuthStateChanged(auth,user=>{
